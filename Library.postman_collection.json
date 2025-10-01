@@ -1,0 +1,245 @@
+{
+	"info": {
+		"_postman_id": "e5466068-259d-4b9d-9542-c8d7b83144c1",
+		"name": "Library",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "48686506",
+		"_collection_link": "https://shkokaniraghad-6842719.postman.co/workspace/Raghad-Shkokani's-Workspace~b9e75490-37c2-4b9c-8fba-da2aa7a6a0c8/collection/48686506-e5466068-259d-4b9d-9542-c8d7b83144c1?action=share&source=collection_link&creator=48686506"
+	},
+	"item": [
+		{
+			"name": "add new book",
+			"event": [
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"let RandomColor = pm.variables.replaceIn('{{$randomColor}}')\r",
+							"let RandomMonth = pm.variables.replaceIn('{{$randomMonth}}')\r",
+							"\r",
+							"let number1 = pm.variables.replaceIn('{{$randomInt}}')*2\r",
+							"let number2 = pm.variables.replaceIn('{{$randomInt}}')*9\r",
+							"let number3 = pm.variables.replaceIn('{{$randomInt}}')*5\r",
+							"let RandomAuthorName =pm.variables.replaceIn('{{$randomFullName}}')\r",
+							"\r",
+							"pm.collectionVariables.set(\"newBookName\", RandomColor+\" \"+RandomMonth);\r",
+							"pm.collectionVariables.set(\"newISBN\", number1*number2+number3);\r",
+							"pm.collectionVariables.set(\"newAisle\", number1-number2+number3*-2);\r",
+							"pm.collectionVariables.set(\"newAuthorName\",RandomAuthorName);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let myresponse = pm.response.json();\r",
+							"pm.collectionVariables.set(\"newID\", myresponse.ID)\r",
+							"\r",
+							"\r",
+							"pm.test(\"This to test that the book added successfully\", function () { \r",
+							"    pm.expect(myresponse).to.have.property(\"Msg\", \"successfully added\");\r",
+							"    });\r",
+							"\r",
+							"pm.test(\"Status code is 200\", function () { \r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n\"name\":\"{{newBookName}}\",\r\n\"isbn\":\"{{newISBN}}\",\r\n\"aisle\":\"{{newAisle}}\",\r\n\"author\":\"{{newAuthorName}}\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://rahulshettyacademy.com/Library/Addbook.php",
+					"protocol": "https",
+					"host": [
+						"rahulshettyacademy",
+						"com"
+					],
+					"path": [
+						"Library",
+						"Addbook.php"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "get book by id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Status code is 200\", function () { \r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"This to test that the book is retrieved successfully \", function () {  \r",
+							"    let jsonData = pm.response.json();\r",
+							"    \r",
+							"    pm.expect(jsonData).to.be.an(\"array\"); // لازم Array\r",
+							"    \r",
+							"    jsonData.forEach(function(item) {\r",
+							"        pm.expect(item).to.have.property(\"book_name\"); // موجودة\r",
+							"        pm.expect(item.book_name).to.be.a(\"string\");   // من نوع string\r",
+							"        pm.expect(item.book_name.length).to.be.above(0); // مش فاضي\r",
+							"    });\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "https://rahulshettyacademy.com/Library/GetBook.php?ID={{newID}}",
+					"protocol": "https",
+					"host": [
+						"rahulshettyacademy",
+						"com"
+					],
+					"path": [
+						"Library",
+						"GetBook.php"
+					],
+					"query": [
+						{
+							"key": "ID",
+							"value": "{{newID}}"
+						}
+					]
+				},
+				"description": "Generated from cURL: curl --location --request GET 'https://rahulshettyacademy.com/Library/GetBook.php?ID=123456789'"
+			},
+			"response": []
+		},
+		{
+			"name": "DELETE THE BOOK",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"let myresponse = pm.response.json()\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test(\"this is to test the response body\", function () {\r",
+							"\r",
+							"    pm.expect(myresponse.msg).to.eql(\"book is successfully deleted\")\r",
+							"\r",
+							"\r",
+							"})\r",
+							"\r",
+							"\r",
+							"\r",
+							"pm.test(\"this is to test the status code\",function(){\r",
+							"pm.response.to.have.status(200)\r",
+							"\r",
+							"})"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "\r\n\r\n\r\n{\r\n    \"ID\":{{BookID}}\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "https://rahulshettyacademy.com/Library/DeleteBook.php",
+					"protocol": "https",
+					"host": [
+						"rahulshettyacademy",
+						"com"
+					],
+					"path": [
+						"Library",
+						"DeleteBook.php"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "newISBN",
+			"value": ""
+		},
+		{
+			"key": "newAisle",
+			"value": ""
+		},
+		{
+			"key": "newBookName",
+			"value": ""
+		},
+		{
+			"key": "newAuthorName",
+			"value": ""
+		},
+		{
+			"key": "newID",
+			"value": ""
+		}
+	]
+}
